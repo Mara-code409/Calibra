@@ -1,80 +1,97 @@
 # Calibra
 
-Aplicație web pentru estimări calibrate în echipele Scrum: membrii estimează probabilitatea ca fiecare task din sprint să fie livrat, iar la final primesc scor Brier, puncte și insigne.
+Calibra este o aplicație web care ajută echipele Scrum să facă estimări mai realiste. La începutul fiecărui sprint, membrii echipei spun cât de probabil cred că este ca fiecare task să fie livrat. La final, aplicația compară estimările cu ce s-a livrat efectiv și arată fiecăruia cât de bine este calibrat, prin scorul Brier, puncte și insigne.
 
-Echipa 14: Brabete Elena-Bianca, Georgescu Iulia, Tănase Mara-Ruxandra.
+Proiectul este realizat în cadrul cursului de Ingineria Programării (FMI, Universitatea din București, 2026–2027) de echipa 14: Brabete Elena-Bianca, Georgescu Iulia și Tănase Mara-Ruxandra.
 
-## Ce conține Sprintul 1
+## Stadiul proiectului
 
-| Cerință | Ce e implementat |
+Sprintul 1 este încheiat. În acest moment aplicația are:
+
+- autentificare cu email și parolă, cu trei roluri: Membru, Scrum Master și Administrator;
+- o pagină principală adaptată fiecărui rol;
+- o zonă de administrare în care se gestionează conturile, rolurile și echipele;
+- un jurnal de audit care păstrează fiecare modificare făcută de administrator;
+- modelul complet de date pentru sprinturile următoare: sprinturi, întrebări, estimări, rezultate, contestații, puncte și insigne.
+
+Estimările, confirmarea rezultatelor, calculul scorurilor și clasamentul urmează în sprinturile 2 și 3.
+
+## Tehnologii
+
+| Nivel | Tehnologie |
 |---|---|
-| SA1 Autentificare și acces pe rol | `POST /api/auth/login`, `GET /api/auth/me`, JWT, aceeași eroare pentru email inexistent / parolă greșită / cont dezactivat, rute protejate în frontend |
-| SA2 Administrare conturi și echipe | CRUD conturi (creare, schimbare rol, dezactivare/reactivare), echipe (creare, adăugare/scoatere membri), jurnal de audit pentru fiecare acțiune |
-| SP1 Arhitectură pe 3 niveluri | React + TypeScript, ASP.NET Core 8 Web API, PostgreSQL 16, totul în Docker Compose |
-| SP2 Identity, RBAC, secrete | ASP.NET Core Identity (parole hash-uite), rolurile MEMBER / SCRUM_MASTER / ADMIN, cheia JWT și parola bazei doar în `.env` |
+| Interfață | React 18, TypeScript, Vite |
+| Server | ASP.NET Core 8 Web API, documentat cu Swagger |
+| Bază de date | PostgreSQL 16, accesată prin Entity Framework Core 8 |
+| Securitate | ASP.NET Core Identity, autentificare prin JWT |
+| Teste | xUnit, teste de integrare pe API |
+| Rulare | Docker Compose |
 
-Ecrane: E01 Autentificare, E02 Pagina principală (meniu diferit pe rol), E13 Administrare.
+## Cum pornești aplicația
 
-Modelul de date e complet de acum (sprinturi, întrebări, estimări, rezultate, contestații, puncte, insigne, audit), cu constrângerile din raportul de proiectare: estimare unică per (întrebare, utilizator), probabilitate între 0 și 100, `EndAt > StartAt`, email unic, nume de echipă unic, un singur rezultat per întrebare.
+Singurul lucru de care ai nevoie este Docker Desktop.
 
-## Pornire rapidă (Docker)
+1. Clonează repository-ul și intră în folderul proiectului.
+2. Creează fișierul de configurare pornind de la exemplu:
+   ```bash
+   cp .env.example .env
+   ```
+   Pe Windows comanda este `copy .env.example .env`.
+3. Deschide `.env` și completează `JWT_KEY` cu un șir aleatoriu de cel puțin 32 de caractere. Fișierul `.env` conține date sensibile și nu se urcă în Git.
+4. Pornește aplicația:
+   ```bash
+   docker compose up --build
+   ```
 
-Ai nevoie doar de Docker Desktop.
+Prima pornire durează câteva minute. După aceea, aplicația este disponibilă la:
 
-```bash
-cp .env.example .env      # pe Windows: copy .env.example .env
-# deschide .env și pune o cheie JWT lungă (minim 32 de caractere)
-docker compose up --build
-```
+- http://localhost:3000 pentru interfață;
+- http://localhost:8080/swagger pentru documentația API-ului.
 
-- aplicația: http://localhost:3000
-- Swagger: http://localhost:8080/swagger
-- PostgreSQL: localhost:5432 (calibra / parola din `.env`)
+Baza de date se creează automat și se populează cu câteva conturi de test.
 
-La prima pornire se creează tabelele și datele demo.
+### Conturi de test
 
-### Conturi demo
-
-Parola pentru toate: `Calibra2026!`
+Toate conturile au parola `Calibra2026!`.
 
 | Email | Rol | Echipă |
 |---|---|---|
-| admin@calibra.test | Administrator | - |
+| admin@calibra.test | Administrator | – |
 | radu@calibra.test | Scrum Master | Phoenix |
 | ana@calibra.test | Membru | Phoenix |
 | mihai@calibra.test | Membru | Phoenix |
 | ioana@calibra.test | Membru | Phoenix |
 | vlad@calibra.test | Membru | Phoenix |
 
-## Dezvoltare locală (fără Docker pentru cod)
+## Dezvoltare locală
 
-Necesită .NET 8 SDK și Node 20+.
+Dacă lucrezi la cod, e mai comod să rulezi în Docker doar baza de date, iar serverul și interfața direct pe calculator. Pentru asta ai nevoie de .NET 8 SDK și Node.js 20 sau mai nou.
 
 ```bash
-# 1. doar baza de date în Docker
+# baza de date
 docker compose up -d db
 
-# 2. API-ul (folosește appsettings.Development.json)
+# serverul, disponibil la http://localhost:5080/swagger
 cd backend/Calibra.Api
-dotnet run                      # http://localhost:5080/swagger
+dotnet run
 
-# 3. frontend-ul, în alt terminal
+# interfața, disponibilă la http://localhost:5173
 cd frontend
 npm install
-npm run dev                     # http://localhost:5173, /api merge automat la 5080
+npm run dev
 ```
 
-## Migrarea inițială EF Core
+În modul de dezvoltare, interfața trimite automat cererile către serverul pornit local.
 
-Până există o migrare, API-ul creează schema direct (`EnsureCreated`). Pentru a lucra cu migrări (recomandat înainte de Sprintul 2):
+### Modificări ale bazei de date
+
+Schema bazei de date este gestionată prin migrații Entity Framework, care se aplică automat la pornirea serverului. După ce modifici o entitate, creează o migrare nouă:
 
 ```bash
-dotnet tool install -g dotnet-ef
+dotnet tool install -g dotnet-ef --version 8.0.10   # o singură dată
 cd backend/Calibra.Api
-dotnet ef migrations add Initial
+dotnet ef migrations add NumeleModificarii
 ```
-
-Apoi trebuie șters volumul vechi o singură dată (`docker compose down -v`), iar de aici încolo API-ul aplică migrările singur la pornire.
 
 ## Teste
 
@@ -83,40 +100,49 @@ cd backend
 dotnet test
 ```
 
-Testele pornesc API-ul în memorie (bază InMemory) și verifică: login corect, același mesaj de eroare pentru email inexistent și parolă greșită, 401 fără token, 403 pentru Membru și Scrum Master pe zona de administrare, 409 la email sau echipă duplicată, cont dezactivat care nu mai poate intra și al cărui token vechi nu mai e acceptat, înregistrarea în audit, adminul care nu își poate dezactiva propriul cont.
+Testele pornesc serverul cu o bază de date în memorie, așa că nu au nevoie de Docker. Ele verifică, printre altele, că:
 
-## Structură
+- autentificarea reușește doar cu date corecte, iar mesajul de eroare nu dezvăluie dacă un cont există;
+- zona de administrare este accesibilă doar administratorului;
+- nu se pot crea două conturi cu același email sau două echipe cu același nume;
+- un cont dezactivat nu se mai poate autentifica, iar sesiunea lui activă este închisă imediat;
+- fiecare acțiune de administrare apare în jurnalul de audit.
+
+## Organizarea codului
 
 ```
 backend/
   Calibra.Api/
-    Controllers/   AuthController, AdminUsersController, TeamsController
-    Data/          AppDbContext (constrângeri, indecși), DataSeeder
-    Domain/        entitățile
-    Dtos/          contractele API
-    Services/      TokenService (JWT), AuditService, UserMapper
-  Calibra.Tests/   teste xUnit de integrare
+    Controllers/    punctele de acces ale API-ului
+    Data/           contextul bazei de date, migrațiile și datele de test
+    Domain/         entitățile aplicației
+    Dtos/           obiectele trimise și primite de API
+    Services/       generarea tokenurilor, auditul
+  Calibra.Tests/    testele de integrare
 frontend/
   src/
-    api.ts         client HTTP + tipuri
-    auth.tsx       context de autentificare, RequireAuth
-    Layout.tsx     meniul pe rol
-    pages/         LoginPage (E01), DashboardPage (E02), AdminPage (E13)
+    pages/          ecranele aplicației
+    api.ts          comunicarea cu serverul
+    auth.tsx        autentificarea și protejarea paginilor
+    Layout.tsx      structura paginii și meniul
 docker-compose.yml
 ```
 
-## Endpoint-uri
+## API
 
-| Metodă | Rută | Acces |
+| Metodă | Rută | Cine are acces |
 |---|---|---|
-| POST | /api/auth/login | public |
-| GET | /api/auth/me | autentificat |
-| GET | /api/teams/mine | autentificat |
-| GET, POST | /api/admin/users | ADMIN |
-| PUT | /api/admin/users/{id} | ADMIN |
-| POST | /api/admin/users/{id}/deactivate, /activate | ADMIN |
-| GET, POST | /api/admin/teams | ADMIN |
-| POST | /api/admin/teams/{id}/members | ADMIN |
-| DELETE | /api/admin/teams/{id}/members/{userId} | ADMIN |
-| GET | /api/admin/audit | ADMIN |
-| GET | /api/health | public |
+| POST | `/api/auth/login` | oricine |
+| GET | `/api/auth/me` | utilizatorii autentificați |
+| GET | `/api/teams/mine` | utilizatorii autentificați |
+| GET, POST | `/api/admin/users` | administratorul |
+| PUT | `/api/admin/users/{id}` | administratorul |
+| POST | `/api/admin/users/{id}/deactivate` | administratorul |
+| POST | `/api/admin/users/{id}/activate` | administratorul |
+| GET, POST | `/api/admin/teams` | administratorul |
+| POST | `/api/admin/teams/{id}/members` | administratorul |
+| DELETE | `/api/admin/teams/{id}/members/{userId}` | administratorul |
+| GET | `/api/admin/audit` | administratorul |
+| GET | `/api/health` | oricine |
+
+Descrierea completă a fiecărei rute, cu exemple de cereri și răspunsuri, se găsește în Swagger.
