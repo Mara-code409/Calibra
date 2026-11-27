@@ -27,18 +27,18 @@ Estimările, confirmarea rezultatelor, calculul scorurilor și clasamentul urmea
 | Teste | xUnit, teste de integrare pe API |
 | Rulare | Docker Compose |
 
-## Cum pornești aplicația
+## Pornirea aplicației
 
-Singurul lucru de care ai nevoie este Docker Desktop.
+Pentru rulare este necesar doar Docker Desktop.
 
-1. Clonează repository-ul și intră în folderul proiectului.
-2. Creează fișierul de configurare pornind de la exemplu:
+1. Se clonează repository-ul și se deschide folderul proiectului.
+2. Se creează fișierul de configurare pornind de la exemplul inclus:
    ```bash
    cp .env.example .env
    ```
    Pe Windows comanda este `copy .env.example .env`.
-3. Deschide `.env` și completează `JWT_KEY` cu un șir aleatoriu de cel puțin 32 de caractere. Fișierul `.env` conține date sensibile și nu se urcă în Git.
-4. Pornește aplicația:
+3. În fișierul `.env`, câmpul `JWT_KEY` se completează cu un șir aleatoriu de cel puțin 32 de caractere. Fișierul `.env` conține date sensibile și nu se urcă în Git.
+4. Se pornește aplicația:
    ```bash
    docker compose up --build
    ```
@@ -65,7 +65,7 @@ Toate conturile au parola `Calibra2026!`.
 
 ## Dezvoltare locală
 
-Dacă lucrezi la cod, e mai comod să rulezi în Docker doar baza de date, iar serverul și interfața direct pe calculator. Pentru asta ai nevoie de .NET 8 SDK și Node.js 20 sau mai nou.
+Pe durata dezvoltării, este mai practic ca doar baza de date să ruleze în Docker, iar serverul și interfața să fie pornite direct pe calculator. Pentru aceasta sunt necesare .NET 8 SDK și Node.js 20 sau o versiune mai nouă.
 
 ```bash
 # baza de date
@@ -85,7 +85,7 @@ npm run dev
 
 ### Modificări ale bazei de date
 
-Schema bazei de date este gestionată prin migrații Entity Framework, care se aplică automat la pornirea serverului. După ce modifici o entitate, creează o migrare nouă:
+Schema bazei de date este gestionată prin migrații Entity Framework, care se aplică automat la pornirea serverului. La modificarea unei entități se creează o migrare nouă:
 
 ```bash
 dotnet tool install -g dotnet-ef --version 8.0.10   # o singură dată
