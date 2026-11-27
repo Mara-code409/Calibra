@@ -1,0 +1,20 @@
+# secrete
+.env
+appsettings.*.local.json
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Node
+node_modules/
+dist/
+
+# IDE / sistem
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
