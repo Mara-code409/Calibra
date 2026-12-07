@@ -5,6 +5,9 @@ import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
 import AdminPage from './pages/AdminPage'
 import ForbiddenPage from './pages/ForbiddenPage'
+import SprintListPage from './pages/SprintListPage'
+import SprintCreatePage from './pages/SprintCreatePage'
+import SprintDetailsPage from './pages/SprintDetailsPage'
 
 export default function App() {
   return (
@@ -18,6 +21,15 @@ export default function App() {
         }
       >
         <Route path="/" element={<DashboardPage />} />
+        <Route path="/sprint" element={
+          <RequireAuth roles={['MEMBER', 'SCRUM_MASTER']}><SprintListPage /></RequireAuth>
+        } />
+        <Route path="/sprint/:id" element={
+          <RequireAuth roles={['MEMBER', 'SCRUM_MASTER']}><SprintDetailsPage /></RequireAuth>
+        } />
+        <Route path="/planificare" element={
+          <RequireAuth roles={['SCRUM_MASTER']}><SprintCreatePage /></RequireAuth>
+        } />
         <Route
           path="/admin"
           element={

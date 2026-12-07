@@ -29,6 +29,57 @@ export interface AuditEntry {
   occurredAt: string
 }
 
+export const taskCategories = ['Frontend', 'Backend', 'Bug', 'Testare', 'DevOps', 'Altele'] as const
+export type TaskCategory = typeof taskCategories[number]
+export type SprintStatus = 'Draft' | 'Planning' | 'Active' | 'AwaitingResults' | 'Finalized' | 'Revised'
+
+export interface Sprint {
+  id: string
+  teamId: string
+  teamName: string
+  name: string
+  startAt: string
+  endAt: string
+  status: SprintStatus
+  lockedAt: string | null
+}
+
+export interface Prediction {
+  probability: number
+  version: number
+  lockedAt: string | null
+}
+
+export interface QuestionDraft {
+  title: string
+  category: TaskCategory
+  assigneeId: string
+  doneCriteria: string
+}
+
+export interface Question extends QuestionDraft {
+  id: string
+  assigneeName: string
+  status: 'Active' | 'Cancelled'
+  cancelReason: string | null
+  canEdit: boolean
+  canCancel: boolean
+  canEstimate: boolean
+  myPrediction: Prediction | null
+}
+
+export interface SprintDetails { sprint: Sprint; questions: Question[]; canPublish: boolean; canAddQuestion: boolean }
+export interface Assignee { id: string; fullName: string }
+
+export const sprintStatusLabel: Record<SprintStatus, string> = {
+  Draft: 'Ciornă',
+  Planning: 'Planificare',
+  Active: 'Activ',
+  AwaitingResults: 'Așteaptă rezultate',
+  Finalized: 'Finalizat',
+  Revised: 'Revizuit',
+}
+
 export const roleLabel: Record<Role, string> = {
   MEMBER: 'Membru',
   SCRUM_MASTER: 'Scrum Master',
@@ -87,6 +138,24 @@ export const api = {
   login: (email: string, password: string) =>
     request<LoginResponse>('POST', '/auth/login', { email, password }),
   me: () => request<User>('GET', '/auth/me'),
+  myTeams: () => request<TeamRef[]>('GET', '/teams/mine'),
+
+  sprints: () => request<Sprint[]>('GET', '/sprints'),
+  sprint: (id: string) => request<SprintDetails>('GET', `/sprints/${id}`),
+  createSprint: (input: { teamId: string; name: string; startAt: string; endAt: string }) =>
+    request<Sprint>('POST', '/sprints', input),
+  publishSprint: (id: string) => request<void>('POST', `/sprints/${id}/publish`),
+  assignees: (teamId: string) => request<Assignee[]>('GET', `/sprints/assignees/${teamId}`),
+  addQuestion: (sprintId: string, input: QuestionDraft) =>
+    request<{ id: string }>('POST', `/sprints/${sprintId}/questions`, input),
+  editQuestion: (sprintId: string, id: string, input: QuestionDraft) =>
+    request<void>('PUT', `/sprints/${sprintId}/questions/${id}`, input),
+  deleteQuestion: (sprintId: string, id: string) =>
+    request<void>('DELETE', `/sprints/${sprintId}/questions/${id}`),
+  cancelQuestion: (sprintId: string, id: string, reason: string) =>
+    request<void>('POST', `/sprints/${sprintId}/questions/${id}/cancel`, { reason }),
+  savePrediction: (sprintId: string, questionId: string, probability: number, version: number) =>
+    request<Prediction>('PUT', `/sprints/${sprintId}/questions/${questionId}/prediction`, { probability, version }),
 
   users: () => request<User[]>('GET', '/admin/users'),
   createUser: (u: { email: string; fullName: string; password: string; role: Role; teamId: string | null }) =>

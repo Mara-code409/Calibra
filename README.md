@@ -6,15 +6,25 @@ Proiectul este realizat în cadrul cursului de Ingineria Programării (FMI, Univ
 
 ## Stadiul proiectului
 
-Sprintul 1 este încheiat. În acest moment aplicația are:
+Sprinturile 1 și 2 acoperă următoarele funcționalități:
 
 - autentificare cu email și parolă, cu trei roluri: Membru, Scrum Master și Administrator;
 - o pagină principală adaptată fiecărui rol;
 - o zonă de administrare în care se gestionează conturile, rolurile și echipele;
 - un jurnal de audit care păstrează fiecare modificare făcută de administrator;
-- modelul complet de date pentru sprinturile următoare: sprinturi, întrebări, estimări, rezultate, contestații, puncte și insigne.
+- modelul de date pentru sprinturi, întrebări, estimări, rezultate, contestații, puncte și insigne;
+- crearea și publicarea sprinturilor, administrarea întrebărilor și estimările individuale, cu blocare automată la start.
 
-Estimările, confirmarea rezultatelor, calculul scorurilor și clasamentul urmează în sprinturile 2 și 3.
+### Demonstrație Sprintul 2
+
+1. Autentifică-te ca Scrum Master. În **Creează sprint**, alege echipa Phoenix și un interval viitor, apoi salvează ciorna.
+2. Adaugă întrebări cu categorie, responsabil și criteriu „gata”, apoi publică sprintul.
+3. Autentifică-te ca membru. În **Sprinturi**, deschide sprintul publicat și salvează sau modifică propria estimare. La ora de start, aceasta rămâne vizibilă ca estimare blocată.
+4. Ca Scrum Master, șterge sau editează o întrebare fără estimări înainte de start. Pentru o întrebare deja estimată, folosește anularea motivată și verifică jurnalul de audit din contul de administrator.
+
+Sprintul publicat trece automat în **Activ** la start și în **Așteaptă rezultate** la termen. Blocarea păstrează ora programată. Responsabilul unei sarcini rămâne identificabil pentru calculul recompenselor, deoarece întrebarea cu estimări nu mai poate fi editată. Confirmarea rezultatelor, calculul Brier, punctele și contestațiile sunt programate pentru Sprintul 3. Dezvăluirea automată a estimărilor este programată pentru Sprintul 4.
+
+Pentru recalcularea din Sprintul 3, raportul cere o singură înregistrare de recompensă per estimare și versiune a rezultatului. La admiterea unei contestații, noul eveniment poate compensa punctele anterioare prin diferența dintre punctajul recalculat și totalul acordat deja acelei estimări. Pentru scorul Brier se folosește valoarea noii versiuni. Recalcularea ulterioară a nivelurilor va folosi aceleași estimări corectate și poate duce la retrogradare.
 
 ## Tehnologii
 
@@ -106,7 +116,9 @@ Testele pornesc serverul cu o bază de date în memorie, așa că nu au nevoie d
 - zona de administrare este accesibilă doar administratorului;
 - nu se pot crea două conturi cu același email sau două echipe cu același nume;
 - un cont dezactivat nu se mai poate autentifica, iar sesiunea lui activă este închisă imediat;
-- fiecare acțiune de administrare apare în jurnalul de audit.
+- fiecare acțiune de administrare apare în jurnalul de audit;
+- sprinturile și estimările sunt vizibile conform rolului și echipei;
+- API-ul validează estimările, respinge modificările la start și acceptă o singură salvare concurentă pentru aceeași versiune.
 
 ## Organizarea codului
 
@@ -135,6 +147,12 @@ docker-compose.yml
 | POST | `/api/auth/login` | oricine |
 | GET | `/api/auth/me` | utilizatorii autentificați |
 | GET | `/api/teams/mine` | utilizatorii autentificați |
+| GET | `/api/sprints`, `/api/sprints/{id}` | membrii și Scrum Masterii din echipă |
+| GET | `/api/sprints/assignees/{teamId}` | Scrum Masterul din echipă |
+| POST | `/api/sprints`, `/api/sprints/{id}/publish` | Scrum Masterul din echipă |
+| POST | `/api/sprints/{id}/questions`, `/api/sprints/{id}/questions/{questionId}/cancel` | Scrum Masterul din echipă |
+| PUT, DELETE | `/api/sprints/{id}/questions/{questionId}` | Scrum Masterul din echipă |
+| PUT | `/api/sprints/{id}/questions/{questionId}/prediction` | membrul din echipă |
 | GET, POST | `/api/admin/users` | administratorul |
 | PUT | `/api/admin/users/{id}` | administratorul |
 | POST | `/api/admin/users/{id}/deactivate` | administratorul |

@@ -58,7 +58,7 @@ public class Sprint
     public List<Question> Questions { get; set; } = new();
 }
 
-public enum TaskCategory { Frontend, Backend, Bug, Testare, Altele }
+public enum TaskCategory { Frontend, Backend, Bug, Testare, Altele, DevOps }
 public enum QuestionStatus { Active, Cancelled, Deleted }
 
 /// <summary>O întrebare = o sarcină din sprint care se estimează.</summary>

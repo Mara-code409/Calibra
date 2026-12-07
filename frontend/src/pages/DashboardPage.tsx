@@ -20,16 +20,15 @@ export default function DashboardPage() {
 
       {user.role === 'MEMBER' && (
         <div className="grid">
-          <Tile icon="🎯" title="Sprintul curent" text="Estimezi cât de probabil e ca fiecare task din sprint să fie livrat." />
+          <Tile icon="🎯" title="Sprinturi" text="Vezi întrebările echipei și estimează probabilitatea de acceptare." to="/sprint" />
           <Tile icon="📈" title="Profilul meu" text="Scorul Brier, punctele adunate și insignele tale." />
-          <Tile icon="🏆" title="Clasament" text="Poziția ta în echipă, după cât de bine îți calibrezi estimările." />
         </div>
       )}
       {user.role === 'SCRUM_MASTER' && (
         <div className="grid">
-          <Tile icon="🗓️" title="Planificare sprint" text="Creezi sprintul și câte o întrebare pentru fiecare task." />
+          <Tile icon="🗓️" title="Creează sprint" text="Stabilește intervalul și pregătește întrebările pentru echipă." to="/planificare" />
+          <Tile icon="🎯" title="Sprinturi" text="Administrează întrebările sprinturilor echipei." to="/sprint" />
           <Tile icon="✅" title="Confirmare rezultate" text="La final marchezi ce s-a livrat conform criteriului." />
-          <Tile icon="⚖️" title="Contestații" text="Analizezi contestațiile trimise de membri." />
         </div>
       )}
       {user.role === 'ADMIN' && <AdminHome />}

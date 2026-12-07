@@ -79,6 +79,10 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<UserMapper>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<SprintService>();
+builder.Services.AddScoped<PredictionService>();
+if (!isTesting) builder.Services.AddHostedService<SprintScheduleWorker>();
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();

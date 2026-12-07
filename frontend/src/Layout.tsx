@@ -8,11 +8,10 @@ interface MenuItem { to: string; label: string; roles: Role[]; ready: boolean }
 // și apar dezactivate, ca structura aplicației să fie vizibilă de acum.
 const menu: MenuItem[] = [
   { to: '/', label: 'Acasă', roles: ['MEMBER', 'SCRUM_MASTER', 'ADMIN'], ready: true },
-  { to: '/sprint', label: 'Sprintul curent', roles: ['MEMBER', 'SCRUM_MASTER'], ready: false },
-  { to: '/planificare', label: 'Planificare sprint', roles: ['SCRUM_MASTER'], ready: false },
+  { to: '/sprint', label: 'Sprinturi', roles: ['MEMBER', 'SCRUM_MASTER'], ready: true },
+  { to: '/planificare', label: 'Creează sprint', roles: ['SCRUM_MASTER'], ready: true },
   { to: '/rezultate', label: 'Confirmare rezultate', roles: ['SCRUM_MASTER'], ready: false },
   { to: '/profil', label: 'Profilul meu', roles: ['MEMBER', 'SCRUM_MASTER'], ready: false },
-  { to: '/clasament', label: 'Clasament', roles: ['MEMBER', 'SCRUM_MASTER'], ready: false },
   { to: '/admin', label: 'Administrare', roles: ['ADMIN'], ready: true },
 ]
 
@@ -30,7 +29,7 @@ export default function Layout() {
         <nav>
           {items.map(m =>
             m.ready ? (
-              <NavLink key={m.to} to={m.to} end className={({ isActive }) => (isActive ? 'nav active' : 'nav')}>
+              <NavLink key={m.to} to={m.to} end={m.to !== '/sprint'} className={({ isActive }) => (isActive ? 'nav active' : 'nav')}>
                 {m.label}
               </NavLink>
             ) : (

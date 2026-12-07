@@ -26,11 +26,12 @@ public class AuditService
         return Guid.TryParse(id, out var g) ? g : null;
     }
 
-    public void Add(string objectType, string objectId, string action, object? before = null, object? after = null)
+    public void Add(string objectType, string objectId, string action, object? before = null, object? after = null,
+        bool system = false)
     {
         _db.AuditEvents.Add(new AuditEvent
         {
-            ActorId = CurrentUserId(),
+            ActorId = system ? null : CurrentUserId(),
             ObjectType = objectType,
             ObjectId = objectId,
             Action = action,
