@@ -58,7 +58,7 @@ public class Sprint
     public List<Question> Questions { get; set; } = new();
 }
 
-public enum TaskCategory { Frontend, Backend, Bug, Testare, Altele }
+public enum TaskCategory { Frontend, Backend, Bug, Testare, Altele, DevOps }
 public enum QuestionStatus { Active, Cancelled, Deleted }
 
 /// <summary>O întrebare = o sarcină din sprint care se estimează.</summary>
@@ -114,6 +114,8 @@ public class Appeal
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid OutcomeId { get; set; }
     public Outcome? Outcome { get; set; }
+    /// <summary>Versiunea rezultatului la momentul contestației.</summary>
+    public int OutcomeRevision { get; set; } = 1;
     public Guid AuthorId { get; set; }
     public AppUser? Author { get; set; }
     public string Reason { get; set; } = "";

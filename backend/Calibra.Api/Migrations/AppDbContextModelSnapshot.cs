@@ -114,6 +114,9 @@ namespace Calibra.Api.Migrations
                     b.Property<Guid>("OutcomeId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("OutcomeRevision")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Reason")
                         .IsRequired()
                         .HasColumnType("text");
@@ -136,13 +139,17 @@ namespace Calibra.Api.Migrations
 
                     b.HasIndex("AuthorId");
 
-                    b.HasIndex("OutcomeId");
+                    b.HasIndex("OutcomeId", "AuthorId", "OutcomeRevision")
+                        .IsUnique();
 
                     b.HasIndex("ReviewerId");
 
                     b.HasIndex("Status", "CreatedAt");
 
-                    b.ToTable("Appeals");
+                    b.ToTable("Appeals", t =>
+                        {
+                            t.HasCheckConstraint("ck_appeal_revision", "\"OutcomeRevision\" >= 1");
+                        });
                 });
 
             modelBuilder.Entity("Calibra.Api.Domain.AuditEvent", b =>
@@ -261,7 +268,10 @@ namespace Calibra.Api.Migrations
                     b.HasIndex("QuestionId")
                         .IsUnique();
 
-                    b.ToTable("Outcomes");
+                    b.ToTable("Outcomes", t =>
+                        {
+                            t.HasCheckConstraint("ck_outcome_revision", "\"Revision\" >= 1");
+                        });
                 });
 
             modelBuilder.Entity("Calibra.Api.Domain.Prediction", b =>
@@ -380,7 +390,12 @@ namespace Calibra.Api.Migrations
                     b.HasIndex("PredictionId", "OutcomeRevision")
                         .IsUnique();
 
-                    b.ToTable("RewardEvents");
+                    b.ToTable("RewardEvents", t =>
+                        {
+                            t.HasCheckConstraint("ck_reward_brier", "\"Brier\" BETWEEN 0 AND 1");
+
+                            t.HasCheckConstraint("ck_reward_revision", "\"OutcomeRevision\" >= 1");
+                        });
                 });
 
             modelBuilder.Entity("Calibra.Api.Domain.Sprint", b =>

@@ -79,6 +79,7 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
             e.HasOne(o => o.Question).WithOne(q => q.Outcome).HasForeignKey<Outcome>(o => o.QuestionId);
             e.HasIndex(o => o.QuestionId).IsUnique();
             e.HasOne(o => o.Confirmer).WithMany().HasForeignKey(o => o.ConfirmerId).OnDelete(DeleteBehavior.Restrict);
+            e.ToTable(t => t.HasCheckConstraint("ck_outcome_revision", "\"Revision\" >= 1"));
         });
 
         b.Entity<Appeal>(e =>
@@ -89,6 +90,9 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
             e.HasOne(a => a.Author).WithMany().HasForeignKey(a => a.AuthorId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(a => a.Reviewer).WithMany().HasForeignKey(a => a.ReviewerId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(a => new { a.Status, a.CreatedAt });
+            // Un membru poate contesta o singură dată fiecare versiune a unui rezultat.
+            e.HasIndex(a => new { a.OutcomeId, a.AuthorId, a.OutcomeRevision }).IsUnique();
+            e.ToTable(t => t.HasCheckConstraint("ck_appeal_revision", "\"OutcomeRevision\" >= 1"));
         });
 
         b.Entity<RewardEvent>(e =>
@@ -97,6 +101,11 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
             e.Property(r => r.Points).HasPrecision(6, 2);
             e.HasOne(r => r.Prediction).WithMany().HasForeignKey(r => r.PredictionId);
             e.HasIndex(r => new { r.PredictionId, r.OutcomeRevision }).IsUnique();
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("ck_reward_brier", "\"Brier\" BETWEEN 0 AND 1");
+                t.HasCheckConstraint("ck_reward_revision", "\"OutcomeRevision\" >= 1");
+            });
         });
 
         b.Entity<Badge>(e =>

@@ -79,6 +79,13 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<UserMapper>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<SprintService>();
+builder.Services.AddScoped<PredictionService>();
+builder.Services.AddScoped<ScoringService>();
+builder.Services.AddScoped<ResultService>();
+builder.Services.AddScoped<AppealService>();
+if (!isTesting) builder.Services.AddHostedService<SprintScheduleWorker>();
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
