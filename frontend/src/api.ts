@@ -29,6 +29,153 @@ export interface AuditEntry {
   occurredAt: string
 }
 
+export const taskCategories = ['Frontend', 'Backend', 'Bug', 'Testare', 'DevOps', 'Altele'] as const
+export type TaskCategory = typeof taskCategories[number]
+export type SprintStatus = 'Draft' | 'Planning' | 'Active' | 'AwaitingResults' | 'Finalized' | 'Revised'
+
+export interface Sprint {
+  id: string
+  teamId: string
+  teamName: string
+  name: string
+  startAt: string
+  endAt: string
+  status: SprintStatus
+  lockedAt: string | null
+}
+
+export interface Prediction {
+  probability: number
+  version: number
+  lockedAt: string | null
+}
+
+export interface QuestionDraft {
+  title: string
+  category: TaskCategory
+  assigneeId: string
+  doneCriteria: string
+}
+
+export interface Outcome {
+  accepted: boolean
+  reason: string
+  revision: number
+  confirmerName: string
+  confirmedAt: string
+}
+
+export interface Question extends QuestionDraft {
+  id: string
+  assigneeName: string
+  status: 'Active' | 'Cancelled'
+  cancelReason: string | null
+  canEdit: boolean
+  canCancel: boolean
+  canEstimate: boolean
+  myPrediction: Prediction | null
+  canConfirm: boolean
+  outcome: Outcome | null
+}
+
+export interface PendingResults {
+  sprintId: string
+  sprintName: string
+  teamName: string
+  endAt: string
+  unresolved: number
+  total: number
+}
+
+export type AppealStatus = 'Pending' | 'Admitted' | 'Rejected'
+
+export interface AppealSummary {
+  id: string
+  status: AppealStatus
+  reason: string
+  reviewReason: string | null
+  outcomeRevision: number
+  createdAt: string
+}
+
+export interface FeedbackItem {
+  questionId: string
+  title: string
+  category: TaskCategory
+  assigneeName: string
+  ownTask: boolean
+  probability: number
+  accepted: boolean
+  outcomeReason: string
+  outcomeRevision: number
+  brier: number
+  points: number
+  canAppeal: boolean
+  myAppeal: AppealSummary | null
+}
+
+export interface CategoryStat {
+  category: TaskCategory
+  count: number
+  averageBrier: number
+  indicative: boolean
+  bins: number[]
+}
+
+export interface FeedbackSummary {
+  count: number
+  averageBrier: number | null
+  totalPoints: number
+  categories: CategoryStat[]
+}
+
+export interface SprintFeedback {
+  sprint: Sprint
+  items: FeedbackItem[]
+  pendingResults: number
+  sprintSummary: FeedbackSummary
+  overall: FeedbackSummary
+}
+
+export interface Appeal {
+  id: string
+  sprintId: string
+  sprintName: string
+  teamName: string
+  questionTitle: string
+  category: TaskCategory
+  outcomeAccepted: boolean
+  outcomeReason: string
+  outcomeRevision: number
+  confirmerName: string
+  authorName: string
+  reason: string
+  status: AppealStatus
+  reviewReason: string | null
+  reviewerName: string | null
+  createdAt: string
+  reviewedAt: string | null
+  canReview: boolean
+}
+
+export interface SprintDetails { sprint: Sprint; questions: Question[]; canPublish: boolean; canAddQuestion: boolean }
+export interface Assignee { id: string; fullName: string }
+
+export const sprintStatusLabel: Record<SprintStatus, string> = {
+  Draft: 'Ciornă',
+  Planning: 'Planificare',
+  Active: 'Activ',
+  AwaitingResults: 'Așteaptă rezultate',
+  Finalized: 'Finalizat',
+  Revised: 'Revizuit',
+}
+
+export const appealStatusLabel: Record<AppealStatus, string> = {
+  Pending: 'În așteptare',
+  Admitted: 'Admisă',
+  Rejected: 'Respinsă',
+}
+
 export const roleLabel: Record<Role, string> = {
   MEMBER: 'Membru',
   SCRUM_MASTER: 'Scrum Master',
@@ -87,6 +234,35 @@ export const api = {
   login: (email: string, password: string) =>
     request<LoginResponse>('POST', '/auth/login', { email, password }),
   me: () => request<User>('GET', '/auth/me'),
+  myTeams: () => request<TeamRef[]>('GET', '/teams/mine'),
+
+  sprints: () => request<Sprint[]>('GET', '/sprints'),
+  sprint: (id: string) => request<SprintDetails>('GET', `/sprints/${id}`),
+  createSprint: (input: { teamId: string; name: string; startAt: string; endAt: string }) =>
+    request<Sprint>('POST', '/sprints', input),
+  publishSprint: (id: string) => request<void>('POST', `/sprints/${id}/publish`),
+  assignees: (teamId: string) => request<Assignee[]>('GET', `/sprints/assignees/${teamId}`),
+  addQuestion: (sprintId: string, input: QuestionDraft) =>
+    request<{ id: string }>('POST', `/sprints/${sprintId}/questions`, input),
+  editQuestion: (sprintId: string, id: string, input: QuestionDraft) =>
+    request<void>('PUT', `/sprints/${sprintId}/questions/${id}`, input),
+  deleteQuestion: (sprintId: string, id: string) =>
+    request<void>('DELETE', `/sprints/${sprintId}/questions/${id}`),
+  cancelQuestion: (sprintId: string, id: string, reason: string) =>
+    request<void>('POST', `/sprints/${sprintId}/questions/${id}/cancel`, { reason }),
+  savePrediction: (sprintId: string, questionId: string, probability: number, version: number) =>
+    request<Prediction>('PUT', `/sprints/${sprintId}/questions/${questionId}/prediction`, { probability, version }),
+
+  pendingResults: () => request<PendingResults[]>('GET', '/sprints/pending-results'),
+  confirmOutcome: (sprintId: string, questionId: string, accepted: boolean, reason: string) =>
+    request<void>('POST', `/sprints/${sprintId}/questions/${questionId}/outcome`, { accepted, reason }),
+  feedback: (sprintId: string) => request<SprintFeedback>('GET', `/sprints/${sprintId}/feedback`),
+  createAppeal: (sprintId: string, questionId: string, reason: string) =>
+    request<{ id: string }>('POST', `/sprints/${sprintId}/questions/${questionId}/appeals`, { reason }),
+  appeals: (status?: AppealStatus) =>
+    request<Appeal[]>('GET', `/admin/appeals${status ? `?status=${status}` : ''}`),
+  reviewAppeal: (id: string, admit: boolean, reason: string) =>
+    request<void>('POST', `/admin/appeals/${id}/review`, { admit, reason }),
 
   users: () => request<User[]>('GET', '/admin/users'),
   createUser: (u: { email: string; fullName: string; password: string; role: Role; teamId: string | null }) =>
